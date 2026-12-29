@@ -133,8 +133,8 @@ jobs:
       - name: Check out latest UniXNU-sheng
         uses: actions/checkout@v4
         with:
-          repository: UniXNU/UniXNU-sheng
-          ref: main
+          repository: MA-FINXIS/UniXNU-sheng
+          ref: main-touchid-focus-pen
           path: device
           submodules: recursive
       - uses: actions/checkout@v4
