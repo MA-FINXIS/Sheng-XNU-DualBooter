@@ -114,7 +114,7 @@ def patch_board_text(text: str, first_lba: int, last_lba: int, data_gib: int) ->
 
 def patch_root_layout_text(text: str) -> str:
     old = 'static const char wanted[] = "userdata";'
-    new = 'static const char wanted[] = "unixnu";'
+    new = 'static const char wanted[] = "linux";'
     if text.count(old) == 1:
         return text.replace(old, new, 1)
     if text.count(new) == 1 and old not in text:
