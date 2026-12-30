@@ -192,8 +192,26 @@ jobs:
           DEVELOPER_DIR="$XCODE_DEV" xcrun --sdk iphoneos --show-sdk-version
 
       - name: tools
+        timeout-minutes: 20
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: 1
+          HOMEBREW_NO_INSTALL_CLEANUP: 1
+          HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK: 1
         run: |
-          brew install dtc llvm lld cmake mtools ninja bison pkgconf rustup blacktop/tap/ipsw unifdef zstd openssl@3 glslang
+          pkgs=""
+          for p in dtc llvm lld cmake mtools ninja bison pkgconf blacktop/tap/ipsw unifdef zstd openssl@3 glslang; do
+            name="${p##*/}"
+            if ! brew list --formula "$name" >/dev/null 2>&1; then
+              pkgs="$pkgs $p"
+            fi
+          done
+          if [ -n "$pkgs" ]; then
+            brew install --force-bottle $pkgs
+          fi
+          if ! command -v rustup >/dev/null 2>&1 && [ ! -x "$HOME/.cargo/bin/rustup" ]; then
+            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --no-modify-path --profile minimal
+          fi
+          export PATH="$HOME/.cargo/bin:$PATH"
           LLVM_PREFIX=$(brew --prefix llvm)
           LLD_PREFIX=$(brew --prefix lld)
           BISON_PREFIX=$(brew --prefix bison)
